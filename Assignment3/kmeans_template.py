@@ -6,6 +6,8 @@ Implement the two update functions from scratch, then complete the experiment.
 import argparse
 from pathlib import Path
 
+import numpy as np
+
 K_VALUES = (2, 3, 4, 6, 10)
 
 
@@ -17,8 +19,6 @@ def update_assignments(data, centroids):
     The result should be an integer array with shape (n,).
     Resolve equal-distance ties consistently and document your rule.
     """
-    import numpy as np
-
     differences = data[:, np.newaxis, :] - centroids[np.newaxis, :, :]
     squared_distances = np.sum(differences ** 2, axis=2)
     # argmin returns the first minimum, so ties go to the lowest centroid index.
@@ -70,8 +70,6 @@ def run_experiments(output_dir, seed=0, max_iterations=100):
     Use the four-component truth labels only for a reference plot. K-means
     must cluster the features without access to those labels.
     """
-    import numpy as np
-
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     data, true_labels = make_toy_data()

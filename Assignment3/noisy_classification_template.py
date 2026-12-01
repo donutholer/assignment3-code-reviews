@@ -6,6 +6,8 @@ Complete the TODOs. Keep test labels clean and use them only for evaluation.
 import argparse
 from pathlib import Path
 
+import numpy as np
+
 SVM_C = 1.0
 SVM_GAMMA = 0.01
 POSITIVE_FLIP_PROBABILITY = 0.35
@@ -19,7 +21,6 @@ def generate_clean_split(rng, samples_per_class=1000):
     Negative class: mean (-1, -1), covariance 3I.
     The negative covariance entries are variances, not standard deviations.
     """
-    import numpy as np
     positive = rng.multivariate_normal((1, 1), np.eye(2), samples_per_class)
     negative = rng.multivariate_normal((-1, -1), 3 * np.eye(2), samples_per_class)
     features = np.vstack((positive, negative))
@@ -35,8 +36,6 @@ def corrupt_training_labels(clean_labels, rng):
     flipped in one direction to be flipped again by the other rule.
     Return a new array, leaving clean_labels unchanged.
     """
-    import numpy as np
-
     flip_probability = np.where(clean_labels == 1, POSITIVE_FLIP_PROBABILITY,
                                 NEGATIVE_FLIP_PROBABILITY)
     flipped = rng.random(len(clean_labels)) < flip_probability
@@ -53,9 +52,9 @@ def repair_labels_knn(train_features, noisy_labels, neighbors):
     the original noisy labels, so row ordering does not affect the outcome.
     sklearn.neighbors may be used; from-scratch K-NN is not a source requirement.
     """
-    import numpy as np
-
     differences = train_features[:, np.newaxis, :] - train_features[np.newaxis, :, :]
+    # Squared Euclidean distance ranks neighbors identically to Euclidean
+    # distance (sqrt is monotonic), so the selected neighbors are the same.
     squared_distances = np.sum(differences ** 2, axis=2)
     np.fill_diagonal(squared_distances, np.inf)
 
@@ -82,8 +81,9 @@ def run_comparison(repeats, seed, neighbors, output_path):
     trial, use identical data and corrupted labels for both approaches.
     Do not give the repair method the clean training or test labels.
     """
+    if repeats < 1:
+        raise ValueError(f"repeats must be a positive integer, got {repeats}")
     import csv
-    import numpy as np
 
     rng = np.random.default_rng(seed)
     train_features, clean_train_labels = generate_clean_split(rng)

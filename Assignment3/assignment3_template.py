@@ -4,6 +4,8 @@
 import argparse
 from pathlib import Path
 
+import numpy as np
+
 
 SVM_X = ((1, 1), (1, 2), (2, 1), (0, 0), (1, 0), (0, 1))
 SVM_Y = (1, 1, 1, -1, -1, -1)
@@ -63,13 +65,14 @@ def derive_svm_separator():
     Return (weights, bias, geometric_margin), with weights a pair of numbers.
     Explain the derivation and your margin convention in the written report.
     """
-    import numpy as np
-
     # Each support vector lies on its supporting line: w . x_i + b = y_i.
     support_ids = identify_support_vectors()
     rows = [(*SVM_X[i - 1], 1) for i in support_ids]
     targets = [SVM_Y[i - 1] for i in support_ids]
-    w1, w2, b = np.linalg.solve(rows, targets)
+    # lstsq (unlike solve) also accepts more than three support vectors;
+    # for a consistent system it returns the same exact solution.
+    (w1, w2, b), *_ = np.linalg.lstsq(np.array(rows, dtype=float),
+                                      np.array(targets, dtype=float), rcond=None)
 
     weights = (float(w1), float(w2))
     margin = 1 / np.hypot(w1, w2)
